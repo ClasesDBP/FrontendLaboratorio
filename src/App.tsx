@@ -1,32 +1,23 @@
-import { useEffect, useState } from "react";
-
+import { use, useEffect, useState } from "react";
 import type { Plato } from "./interfaces/Plato";
+import PlatoCard from "./components/PlatoCard";
+import { useMenu } from "./hooks/useMenu";
+import { CarritoContext } from "./context/CarritoContext";
+import CarritoResume from "./components/CarritoResume";
+import RegisterForm from "./components/RegisterForm";
+import LoginForm from "./components/LoginForm";
 
-import { obtenerMenu } from "./services/platoService";
 
 function App() {
 
-  const [platos, setPlatos] =
-    useState<Plato[]>([]);
+  const [usuarioId, setUsuarioId] = useState<number | null>(null);
 
-  useEffect(() => {
-
-    cargarMenu();
-
-  }, []);
-
-  const cargarMenu = async () => {
-
-    const data = await obtenerMenu();
-
-    console.log(data);
-
-    setPlatos(data);
-
-  };
+  const {platos, loading} = useMenu();
+  const [carrito, setCarrito] = useState<Plato[]>([]);
 
  return (
-  <div className="min-h-screen bg-slate-950 text-white px-8 py-10">
+  <CarritoContext.Provider value={{carrito, setCarrito}}>
+    <div className="min-h-screen bg-slate-950 text-white px-8 py-10">
 
     <div className="max-w-6xl mx-auto">
 
@@ -44,32 +35,36 @@ function App() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <RegisterForm />
 
+      <LoginForm setUsuarioId={setUsuarioId} />
+
+      {usuarioId && (
+        <p>
+          Usuario ID: {usuarioId}
+        </p>
+      )}
+
+
+      {loading ?(
+        <p> Cargando Menu...</p>
+      ):(
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {platos.map((plato) => (
-          <div
+          <PlatoCard
             key={plato.id}
-            className="bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-lg hover:scale-105 transition"
-          >
-            <div className="w-12 h-12 rounded-full bg-orange-500 flex items-center justify-center font-bold mb-4">
-              {plato.id}
-            </div>
-
-            <h2 className="font-bold text-2xl mb-2">
-              {plato.nombre}
-            </h2>
-
-            <p className="text-slate-300">
-              {plato.descripcion}
-            </p>
-          </div>
+            plato={plato}
+          />
         ))}
-
       </div>
+      )}
+
+      <CarritoResume usuarioId={usuarioId} />
 
     </div>
 
   </div>
+  </CarritoContext.Provider>
 );
 
 }
