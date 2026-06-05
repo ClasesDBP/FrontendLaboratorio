@@ -6,7 +6,7 @@ import { CarritoContext } from "./context/CarritoContext";
 import CarritoResume from "./components/CarritoResume";
 import RegisterForm from "./components/RegisterForm";
 import LoginForm from "./components/LoginForm";
-
+import { HistorialPedidos } from "./components/HistorialPedidos";
 
 function App() {
 
@@ -14,6 +14,17 @@ function App() {
 
   const {platos, loading} = useMenu();
   const [carrito, setCarrito] = useState<Plato[]>([]);
+
+  const [pantalla, setPantalla] = useState<"login" | "register" | "menu">("login");
+
+  useEffect(()=>{
+    const usuarioGuardado = localStorage.getItem("usuario");
+    if (usuarioGuardado){
+      const usuario = JSON.parse(usuarioGuardado);
+      setUsuarioId(usuario.id)
+      setPantalla("menu");
+    }
+  })
 
  return (
   <CarritoContext.Provider value={{carrito, setCarrito}}>
@@ -35,18 +46,45 @@ function App() {
         </p>
       </div>
 
-      <RegisterForm />
+      {pantalla === "login" && 
 
-      <LoginForm setUsuarioId={setUsuarioId} />
+        <LoginForm setUsuarioId={setUsuarioId} setPantalla={setPantalla} />
+      
+      }
+
+      {pantalla === "register" && 
+
+        <RegisterForm setPantalla={setPantalla} />
+      
+      }
+
+
 
       {usuarioId && (
-        <p>
-          Usuario ID: {usuarioId}
-        </p>
+        <div>
+
+          <p>
+            Usuario ID: {usuarioId}
+          </p>
+
+          <button onClick={() => {
+              localStorage.removeItem("usuario");
+              setUsuarioId(null);
+            }}
+            className="bg-red-500" 
+          >
+            Cerrar Sesión
+          </button>
+
+        </div>
+        
       )}
 
 
-      {loading ?(
+      {pantalla=== "menu" && (
+        <>
+
+        {loading ?(
         <p> Cargando Menu...</p>
       ):(
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -60,6 +98,11 @@ function App() {
       )}
 
       <CarritoResume usuarioId={usuarioId} />
+
+      <HistorialPedidos usuarioId={usuarioId} />
+        
+        </>
+      )}
 
     </div>
 

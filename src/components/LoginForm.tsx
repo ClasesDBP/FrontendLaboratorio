@@ -3,9 +3,10 @@ import { login } from "../services/authService";
 
 type Props = {
     setUsuarioId: (id:number) => void;
+    setPantalla: (pantalla: "login" | "register" | "menu") => void;
 }
 
-function LoginForm({setUsuarioId}: Props){
+function LoginForm({setUsuarioId, setPantalla }: Props){
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
 
@@ -21,6 +22,8 @@ function LoginForm({setUsuarioId}: Props){
         })
 
         setUsuarioId(response.usuario.id);
+        localStorage.setItem("usuario", JSON.stringify(response.usuario));
+        setPantalla("menu");
 
         alert("Login exitoso");
     }
@@ -33,6 +36,10 @@ function LoginForm({setUsuarioId}: Props){
             <input type="password" placeholder="password" value={password} onChange={(e) => setPassword(e.target.value)} />
 
             <button onClick={handleLogin}>Login</button>
+
+            <button onClick={() => {setPantalla("register")}} className="bg-green-500">
+                Crear cuenta
+            </button>
         </div>
     )
 }

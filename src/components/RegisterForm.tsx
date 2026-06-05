@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { register } from "../services/authService";
 
-function RegisterForm(){
+type RegisterProps = {
+    setPantalla: (pantalla: "login" | "register" | "menu") => void;
+}
+
+function RegisterForm({setPantalla}: RegisterProps){
     const [username, setUsername] = useState("");
     const [nombreCompleto, setNombreCompleto] = useState("");
     const [correoElectronico, setCorreoElectronico] = useState("");
@@ -15,6 +19,7 @@ function RegisterForm(){
             password
         })
 
+        setPantalla("login");
         alert("Registro exitoso");
     }
 
@@ -28,6 +33,8 @@ function RegisterForm(){
             <input type="password" placeholder="password" value={password} onChange={(e) => setPassword(e.target.value)} />
 
             <button onClick={handleRegister}>Registrar</button>
+
+            <button onClick={() => {setPantalla("login")}} className="bg-green-500" >Iniciar sesion</button>
         </div>
     )
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { Plato } from "../interfaces/Plato";
 import { obtenerMenu } from "../services/platoService";
 
-
+// Hook personalizado para manejar el menú de platos
 export function useMenu(){
 
     const [platos, setPlatos] = useState<Plato[]>([]);

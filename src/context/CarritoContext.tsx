@@ -7,5 +7,4 @@ type CarritoContextType = {
     setCarrito: React.Dispatch<React.SetStateAction<Plato[]>>;
 }
 
-
 export const CarritoContext = createContext< CarritoContextType | null >(null);
